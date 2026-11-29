@@ -25,6 +25,10 @@ claude --plugin-dir /path/to/claude-plugin
 
 Restart Claude Code (or run `/reload-plugins`) after you install or change the plugin.
 
+### Requirements
+
+The hooks need Node.js on `PATH`. Claude Code starts each hook as `node <script>` (exec form), with no shell. The hooks work the same on Windows, macOS, and Linux, and Git Bash is not necessary on Windows.
+
 ## What is included
 
 ### Skills
@@ -76,8 +80,8 @@ To change the rules, edit [hooks/session-context.md](hooks/session-context.md).
 
 A hook cannot call a skill. It can only add text to the context. Two more hooks repeat the skill rules where they matter:
 
-- **`UserPromptSubmit`** ([hooks/prompt-reminder.sh](hooks/prompt-reminder.sh)) adds two lines to every prompt: call `coders:auto-memory` first, and load the TypeScript skills before a code edit. `SessionStart` text weakens in long sessions.
-- **`PreToolUse`** on `Edit|Write|MultiEdit` ([hooks/pre-edit.sh](hooks/pre-edit.sh)) adds a note through `hookSpecificOutput.additionalContext` when the target file is `.ts` or `.tsx`. The note names `coders:boy-scout` and `coders:typescript-clean-code`, and also `coders:clean-tests` for test files. The hook never blocks the edit.
+- **`UserPromptSubmit`** ([hooks/prompt-reminder.mjs](hooks/prompt-reminder.mjs)) adds two lines to every prompt: call `coders:auto-memory` first, and load the TypeScript skills before a code edit. `SessionStart` text weakens in long sessions.
+- **`PreToolUse`** on `Edit|Write|MultiEdit` ([hooks/pre-edit.mjs](hooks/pre-edit.mjs)) adds a note through `hookSpecificOutput.additionalContext` when the target file is `.ts` or `.tsx`. The note names `coders:boy-scout` and `coders:typescript-clean-code`, and also `coders:clean-tests` for test files. The hook never blocks the edit.
 
 ## Layout
 
@@ -88,10 +92,11 @@ A hook cannot call a skill. It can only add text to the context. Two more hooks 
   marketplace.json     Single-plugin marketplace for this repo
 hooks/
   hooks.json           Hook registration (SessionStart, UserPromptSubmit, PreToolUse)
-  session-start.sh     Prints session-context.md and the root memory index
+  session-start.mjs    Prints session-context.md and the root memory index
   session-context.md   The session rules
-  prompt-reminder.sh   Prints the skill reminder on each prompt
-  pre-edit.sh          Adds the skill note before .ts and .tsx edits
+  prompt-reminder.mjs  Prints the skill reminder on each prompt
+  pre-edit.mjs         Adds the skill note before .ts and .tsx edits
+  lib/stdin.mjs        Reads the hook input from stdin
 skills/<name>/SKILL.md Skills
 skills-lock.json       Upstream sources of the skills
 ```
