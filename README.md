@@ -58,7 +58,7 @@ A hook cannot call a skill. It can only add text to the context. The plugin keep
 
 **`SessionStart`** (`startup`, `resume`, `clear`, `compact`) prints `/coders:auto-memory` to start memory recall.
 
-**`UserPromptSubmit`** prints four rules on **every prompt**. The rules are fresh in each turn, so they do not weaken in long sessions or after a compaction.
+**`UserPromptSubmit`** prints five rules on **every prompt**. The rules are fresh in each turn, so they do not weaken in long sessions or after a compaction.
 
 | Rule | What it does |
 | --- | --- |
@@ -66,6 +66,7 @@ A hook cannot call a skill. It can only add text to the context. The plugin keep
 | Reporting style | Write chat reports in ASD-STE100 Simplified Technical English, always in English. |
 | Clarification | Ask with `AskUserQuestion` when a task is unclear, before acting. |
 | Project memory | Use `coders:auto-memory` (`.claude/memory/`) for project facts, not the built-in user-level memory. |
+| Process cleanup | Stop every dev server, watcher, and browser the session started before the final message of each turn, and check that they are gone. |
 
 To change a rule, edit its `echo` command in [hooks/hooks.json](hooks/hooks.json). The `\n` in a command is a JSON escape for a new line.
 
