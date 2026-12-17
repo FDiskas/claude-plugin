@@ -1,14 +1,12 @@
 {
-  "description": "Load the coders session rules and project memory index into context, and remind Claude to load the coders skills before prompts and TypeScript edits.",
+  "description": "Print the coders rules on every prompt, and trigger project memory recall at session start.",
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "startup|resume|clear|compact",
         "hooks": [
           {
             "type": "command",
-            "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/session-start.mjs"]
+            "command": "echo '/coders:auto-memory'"
           }
         ]
       }
@@ -18,23 +16,21 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/prompt-reminder.mjs"]
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Edit|Write|MultiEdit",
-        "hooks": [
+            "command": "echo 'Before you write, edit, or review any code in this turn, invoke the coders:boy-scout and coders:clean-comments coders:clean-functions coders:clean-general coders:clean-names coders:clean-tests skills with the Skill tool.'"
+          },
           {
             "type": "command",
-            "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/pre-edit.mjs"]
+            "command": "echo '## Reporting style (always follow)\n\nWrite **every** report, answer, and summary to the user in ASD-STE100 Simplified Technical English. This applies on **every interaction**, not on request. It controls chat output only — never code, comments, or commit messages.\n\n**Language: always English.** ASD-STE100 is defined for English only. Write in English also when the user writes in another language (for example Lithuanian). Do not translate the answer into the user language.\n\n1. **Plain words.** \"use\" not \"utilize\", \"start\" not \"initiate\", \"before\" not \"prior to\".\n2. **Active voice. One idea per sentence.** Do not use two clauses when one is enough.\n3. **No idioms, no figures of speech, no background the user did not ask for.**\n4. **Answer three things:** what you did, if it worked, what the user must do now.\n5. **Prefer lists over paragraphs.** Keep technical names, file paths, and endpoint paths exactly as they are in the code.\n6. **Sentence length.** Maximum 20 words in a procedural sentence. Maximum 25 words in a descriptive sentence.\n7. **Check before you send.** Read each sentence again and fix each sentence that breaks a rule above.'"
+          },
+          {
+            "type": "command",
+            "command": "echo '## Clarification before action\n\nIf a task is unclear, ambiguous, or missing required context, acknowledge the ambiguity and ask clarifying questions, and invoke the `AskUserQuestion` tool to before taking action. Do not make assumptions or proceed with a likely interpretation without confirming the intent.'"
+          },
+          {
+            "type": "command",
+            "command": "echo '## Project memory (IMPORTANT — overrides the built-in auto memory)\n\nIn this project the `auto-memory` skill is the only place for project knowledge.\n\n- Save every project-related fact (decisions, team process, gotchas, investigation outcomes, business context, corrections about this codebase) with the `auto-memory` skill in `.claude/memory/`, with its INDEX.md files.\n- Do NOT write project facts to the built-in user-level memory (`~/.claude/projects/<project>/memory/`, `MEMORY.md`). Use it only for personal preferences of one developer that are not about this project.\n- When the user says remember, save, note, recall, or forget, use the `auto-memory` skill first.\n- Before a task, read `.claude/memory/INDEX.md` and the matching entries, as the skill says.'"
           }
         ]
       }
     ]
-  }
-}
+  }}

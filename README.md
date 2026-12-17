@@ -5,8 +5,8 @@ A Claude Code plugin for front-end work in TypeScript and Next.js.
 It gives Claude:
 
 - **Skills** for clean TypeScript code, Next.js App Router work, a persistent project memory, and design grilling with domain modeling.
-- **Session rules** that load at the start of every session through a `SessionStart` hook.
-- **Skill hooks** that tell Claude to load the right skills before each task and before each TypeScript edit.
+- **Rules** that `UserPromptSubmit` hooks print into the context on every prompt: skill loading, reporting style, clarifying questions, and project memory.
+- **Memory recall** at the start of each session through a `SessionStart` hook.
 
 ## Install
 
@@ -27,7 +27,7 @@ Restart Claude Code (or run `/reload-plugins`) after you install or change the p
 
 ### Requirements
 
-The hooks need Node.js on `PATH`. Claude Code starts each hook as `node <script>` (exec form), with no shell. The hooks work the same on Windows, macOS, and Linux, and Git Bash is not necessary on Windows.
+The hooks are one-line `echo` commands. They run on macOS, Linux, and Windows with Git Bash. No Node.js is needed.
 
 ## What is included
 
@@ -52,36 +52,22 @@ Plugin skills are namespaced. Call them as `/coders:<skill>`, or let Claude pick
 
 The upstream source and commit of each skill is in [skills-lock.json](skills-lock.json).
 
-### Session rules (`SessionStart` hook)
+### Hooks
 
-A plugin cannot ship a `CLAUDE.md`. This plugin uses a `SessionStart` hook instead. The hook prints [hooks/session-context.md](hooks/session-context.md), and Claude Code adds that text to the context. It runs on `startup`, `resume`, `clear`, and `compact`, so the rules stay in context after a compaction.
+A hook cannot call a skill. It can only add text to the context. The plugin keeps this simple: each hook is an `echo` command in [hooks/hooks.json](hooks/hooks.json).
 
-If the project has `.claude/memory/INDEX.md`, the hook also prints the first 200 lines of that file after the rules. The path is relative to `$CLAUDE_PROJECT_DIR`.
+**`SessionStart`** (`startup`, `resume`, `clear`, `compact`) prints `/coders:auto-memory` to start memory recall.
 
-The rules tell Claude to:
+**`UserPromptSubmit`** prints four rules on **every prompt**. The rules are fresh in each turn, so they do not weaken in long sessions or after a compaction.
 
-1. Load the plugin skills every time their scope applies:
+| Rule | What it does |
+| --- | --- |
+| Skills | Load `coders:boy-scout` and the `clean-*` skills (`clean-comments`, `clean-functions`, `clean-general`, `clean-names`, `clean-tests`) before any code is written, edited, or reviewed. |
+| Reporting style | Write chat reports in ASD-STE100 Simplified Technical English, always in English. |
+| Clarification | Ask with `AskUserQuestion` when a task is unclear, before acting. |
+| Project memory | Use `coders:auto-memory` (`.claude/memory/`) for project facts, not the built-in user-level memory. |
 
-   | Situation | Skills |
-   | --- | --- |
-   | Start of every task, in every project | `coders:auto-memory` (recall) |
-   | End of every turn that produced durable facts | `coders:auto-memory` (save) |
-   | Before the first edit of a `.ts` or `.tsx` file (text and i18n changes included) | `coders:boy-scout`, `coders:typescript-clean-code` |
-   | Before the first edit of a test file (`*.test.*`, `*.spec.*`) | `coders:clean-tests` |
-   | Work on a Next.js app | `coders:nextjs-developer` |
-
-2. Write reports to the user in ASD-STE100 Simplified Technical English.
-3. Stop every process it started (dev servers, watchers, the CDP browser) before it ends a turn, and verify the stop.
-4. Ask clarifying questions when a task is unclear.
-
-To change the rules, edit [hooks/session-context.md](hooks/session-context.md).
-
-### Skill hooks
-
-A hook cannot call a skill. It can only add text to the context. Two more hooks repeat the skill rules where they matter:
-
-- **`UserPromptSubmit`** ([hooks/prompt-reminder.mjs](hooks/prompt-reminder.mjs)) adds two lines to every prompt: call `coders:auto-memory` first, and load the TypeScript skills before a code edit. `SessionStart` text weakens in long sessions.
-- **`PreToolUse`** on `Edit|Write|MultiEdit` ([hooks/pre-edit.mjs](hooks/pre-edit.mjs)) adds a note through `hookSpecificOutput.additionalContext` when the target file is `.ts` or `.tsx`. The note names `coders:boy-scout` and `coders:typescript-clean-code`, and also `coders:clean-tests` for test files. The hook never blocks the edit.
+To change a rule, edit its `echo` command in [hooks/hooks.json](hooks/hooks.json). The `\n` in a command is a JSON escape for a new line.
 
 ## Layout
 
@@ -91,12 +77,7 @@ A hook cannot call a skill. It can only add text to the context. Two more hooks 
   icon.png             Plugin icon (1024 x 1024 PNG)
   marketplace.json     Single-plugin marketplace for this repo
 hooks/
-  hooks.json           Hook registration (SessionStart, UserPromptSubmit, PreToolUse)
-  session-start.mjs    Prints session-context.md and the root memory index
-  session-context.md   The session rules
-  prompt-reminder.mjs  Prints the skill reminder on each prompt
-  pre-edit.mjs         Adds the skill note before .ts and .tsx edits
-  lib/stdin.mjs        Reads the hook input from stdin
+  hooks.json           Hook registration and rule text (SessionStart, UserPromptSubmit)
 skills/<name>/SKILL.md Skills
 skills-lock.json       Upstream sources of the skills
 ```
