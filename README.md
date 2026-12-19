@@ -5,8 +5,8 @@ A Claude Code plugin for front-end work in TypeScript and Next.js.
 It gives Claude:
 
 - **Skills** for clean TypeScript code, Next.js App Router work, a persistent project memory, and design grilling with domain modeling.
-- **Rules** that `UserPromptSubmit` hooks print into the context on every prompt: skill loading, reporting style, clarifying questions, and project memory.
-- **Memory recall** at the start of each session through a `SessionStart` hook.
+- **Rules** that a `SessionStart` hook prints into the context once per session: skill loading, clarifying questions, process cleanup, and reporting style.
+- **Memory recall** at the start of each new session through a `SessionStart` hook.
 
 ## Install
 
@@ -37,13 +37,15 @@ Plugin skills are namespaced. Call them as `/coders:<skill>`, or let Claude pick
 
 | Skill | Use it for |
 | --- | --- |
-| `typescript-clean-code` | The full Clean Code catalog for TypeScript. |
-| `boy-scout` | Leave touched code cleaner. Calls the other clean-code skills. |
-| `clean-names` | Names of variables, functions, types, and modules. |
-| `clean-functions` | Function size, arguments, and single responsibility. |
-| `clean-comments` | Comments and TSDoc. |
-| `clean-general` | DRY, magic numbers, clear intent, abstractions. |
-| `clean-tests` | Test speed, boundaries, and one concept per test. |
+| `typescript-clean-code` | Entry point: the full Clean Code catalog for TypeScript and the Boy Scout Rule. Loaded once per session before the first code edit. |
+| `boy-scout` | Deep dive: leave touched code cleaner. |
+| `clean-names` | Deep dive: names of variables, functions, types, and modules. |
+| `clean-functions` | Deep dive: function size, arguments, and single responsibility. |
+| `clean-comments` | Deep dive: comments and TSDoc. |
+| `clean-general` | Deep dive: DRY, magic numbers, clear intent, abstractions. |
+| `clean-tests` | Deep dive: test speed, boundaries, and one concept per test. |
+
+The deep-dive skills have `paths` set to TypeScript (or test) files and load only when their examples are needed.
 | `nextjs-developer` | Next.js 14+ App Router, Server Components, Server Actions, deployment. |
 | `auto-memory` | Save and recall project facts under `.claude/memory/` in your project. |
 | `grilling` | Interview you in rounds of questions to stress-test a plan or decision. |
@@ -56,17 +58,18 @@ The upstream source and commit of each skill is in [skills-lock.json](skills-loc
 
 A hook cannot call a skill. It can only add text to the context. The plugin keeps this simple: each hook is an `echo` command in [hooks/hooks.json](hooks/hooks.json).
 
-**`SessionStart`** (`startup`, `resume`, `clear`, `compact`) prints `/coders:auto-memory` to start memory recall.
+All hooks are `SessionStart` hooks, so the text enters the context once per session, not on every prompt.
 
-**`UserPromptSubmit`** prints five rules on **every prompt**. The rules are fresh in each turn, so they do not weaken in long sessions or after a compaction.
+**Memory** (`startup`, `clear`) tells Claude to invoke `coders:auto-memory` and to keep project facts in `.claude/memory/`, not in the built-in user-level memory. It does not run on `resume` or `compact`, because memory is already loaded in that session.
+
+**Rules** (`startup`, `clear`, `compact`) print four rules. They print again after a compaction, so they survive it.
 
 | Rule | What it does |
 | --- | --- |
-| Skills | Load `coders:boy-scout` and the `clean-*` skills (`clean-comments`, `clean-functions`, `clean-general`, `clean-names`, `clean-tests`) before any code is written, edited, or reviewed. |
-| Reporting style | Write chat reports in ASD-STE100 Simplified Technical English, always in English. |
+| Clean code, once | Invoke `coders:typescript-clean-code` one time before the first code edit of the session. Load a `clean-*` skill only for its examples. |
 | Clarification | Ask with `AskUserQuestion` when a task is unclear, before acting. |
-| Project memory | Use `coders:auto-memory` (`.claude/memory/`) for project facts, not the built-in user-level memory. |
-| Process cleanup | Stop every dev server, watcher, and browser the session started before the final message of each turn, and check that they are gone. |
+| Stop what you start | If Claude starts a dev server, watcher, browser, or background command, it stops it before the final message of that turn. Turns that start nothing skip this rule. |
+| Reporting style | Write chat reports in ASD-STE100 Simplified Technical English, always in English. |
 
 To change a rule, edit its `echo` command in [hooks/hooks.json](hooks/hooks.json). The `\n` in a command is a JSON escape for a new line.
 
@@ -78,7 +81,7 @@ To change a rule, edit its `echo` command in [hooks/hooks.json](hooks/hooks.json
   icon.png             Plugin icon (1024 x 1024 PNG)
   marketplace.json     Single-plugin marketplace for this repo
 hooks/
-  hooks.json           Hook registration and rule text (SessionStart, UserPromptSubmit)
+  hooks.json           Hook registration and rule text (SessionStart)
 skills/<name>/SKILL.md Skills
 skills-lock.json       Upstream sources of the skills
 ```

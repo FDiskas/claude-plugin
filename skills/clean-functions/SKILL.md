@@ -1,6 +1,9 @@
 ---
 name: clean-functions
-description: Use when writing, fixing, editing, or refactoring TypeScript functions. Enforces Clean Code principles—maximum 3 arguments, single responsibility, no flag parameters.
+description: Deep dive with examples for TypeScript functions—maximum 3 arguments, single responsibility, no flag parameters. The short F rules are in typescript-clean-code; load this only when splitting or redesigning functions.
+paths:
+  - "**/*.ts"
+  - "**/*.tsx"
 when_to_use: |
   Also trigger on: functions (or React components) with 4+ parameters/props, boolean flag parameters like `isTest`, functions that mutate their parameters (e.g. push to an input array), unused exports or dead helper functions, or asks like "too many props", "split this function", "is this still used".
 ---

@@ -1,11 +1,27 @@
 ---
 name: typescript-clean-code
-description: Use when writing, fixing, editing, reviewing, or refactoring any TypeScript code. Enforces Robert Martin's complete Clean Code catalog—naming, functions, comments, DRY, and boundary conditions. MUST run before the first edit of any .ts or .tsx file in a session, including text, copy, and i18n changes.
+description: Entry point for clean TypeScript. Load once per session before the first edit of a .ts or .tsx file, including text, copy, and i18n changes. Robert Martin's Clean Code catalog—naming, functions, comments, DRY, boundary conditions, tests—plus the Boy Scout Rule.
+paths:
+  - "**/*.ts"
+  - "**/*.tsx"
 ---
 
 # Clean TypeScript: Complete Reference
 
-Enforces all Clean Code principles from Robert C. Martin's Chapter 17, adapted for TypeScript.
+Enforces all Clean Code principles from Robert C. Martin's Chapter 17, adapted for TypeScript. This skill is the one to load; the rules below are enough for normal edits.
+
+## Boy Scout Rule
+Leave every file you touch a little cleaner: finish the asked-for change first, then make one small, proportional cleanup (a name, a dead import, a magic number) and mention it. No unrelated rewrites.
+
+## Deep dives (load only when you need the examples)
+| Situation | Skill |
+|-----------|-------|
+| Naming or renaming | `coders:clean-names` |
+| Splitting functions, too many args, flag params | `coders:clean-functions` |
+| Comments and TSDoc | `coders:clean-comments` |
+| DRY, magic numbers, if/else chains, train wrecks | `coders:clean-general` |
+| Writing or changing tests | `coders:clean-tests` |
+| "While you're at it" cleanups | `coders:boy-scout` |
 
 ## Comments (C1-C5)
 - C1: No metadata in comments (use Git)
@@ -87,28 +103,6 @@ These adapt the Java-specific rules (J1-J3) to TypeScript conventions:
 - T7: Look for patterns in failures
 - T8: Check coverage when debugging
 - T9: Tests must be fast (< 100ms each)
-
-## Quick Reference Table
-
-| Category | Rule | One-Liner |
-|----------|------|-----------|
-| **Comments** | C1 | No metadata (use Git) |
-| | C3 | No redundant comments |
-| | C5 | No commented-out code |
-| **Functions** | F1 | Max 3 arguments |
-| | F3 | No flag arguments |
-| | F4 | Delete dead functions |
-| **General** | G5 | DRY—no duplication |
-| | G9 | Delete dead code |
-| | G16 | No obscured intent |
-| | G23 | Polymorphism over if/else |
-| | G25 | Named constants, not magic numbers |
-| | G30 | Functions do one thing |
-| | G36 | Law of Demeter (one dot) |
-| **Names** | N1 | Descriptive names |
-| | N5 | Name length matches scope |
-| **Tests** | T5 | Test boundary conditions |
-| | T9 | Tests must be fast |
 
 ## Anti-Patterns (Don't → Do)
 

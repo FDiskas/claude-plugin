@@ -1,8 +1,11 @@
 ---
 name: boy-scout
-description: Use when fixing, editing, changing, debugging, or working with any TypeScript code. Applies the Boy Scout Rule—always leave code cleaner than you found it. Orchestrates other clean code skills as needed. MUST run before the first edit of any .ts or .tsx file in a session, including text, copy, and i18n changes.
+description: Deep dive on the Boy Scout Rule—leave TypeScript code cleaner than you found it. The short rule is already in typescript-clean-code; load this only for explicit cleanup requests.
 when_to_use: |
-  Also trigger on: "while you're at it", "any quick wins", "improve this a bit", "anything else obviously wrong", or when editing existing TypeScript and an adjacent small cleanup is possible alongside the asked-for change.
+  Trigger on: "while you're at it", "any quick wins", "improve this a bit", "anything else obviously wrong".
+paths:
+  - "**/*.ts"
+  - "**/*.tsx"
 ---
 
 # The Boy Scout Rule
@@ -81,16 +84,7 @@ function processPositiveValues(
 
 ## Skill Orchestration
 
-This skill coordinates with specialized skills based on what you're doing:
-
-| Task | Trigger Skill |
-|------|---------------|
-| Writing/reviewing any TypeScript | `typescript-clean-code` (master) |
-| Naming variables, functions, classes | `clean-names` |
-| Writing or editing comments | `clean-comments` |
-| Creating or refactoring functions | `clean-functions` |
-| Reviewing code quality | `clean-general` |
-| Writing or reviewing tests | `clean-tests` |
+`typescript-clean-code` holds every rule by number and lists the deep-dive skills. Do not load the other clean-* skills unless you need their examples.
 
 ## The Mindset
 
@@ -111,11 +105,11 @@ This skill coordinates with specialized skills based on what you're doing:
 When working on code:
 1. Complete the requested task first
 2. Identify at least one small cleanup opportunity
-3. Apply the appropriate specialized skill
+3. Apply the matching rule from `typescript-clean-code`
 4. Note the improvement made (e.g., "Also cleaned up: renamed `x` to `results` for clarity")
 
 When reviewing code:
-1. Load `typescript-clean-code` for comprehensive rule checking
+1. Check against the `typescript-clean-code` rules (load it if it is not loaded yet)
 2. Flag violations by rule number
 3. Suggest incremental improvements, not complete rewrites
 

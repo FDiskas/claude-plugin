@@ -1,40 +1,25 @@
 {
-  "description": "Print the coders rules on every prompt, and trigger project memory recall at session start.",
+  "description": "Print the coders rules once per session (again after a compaction), and trigger project memory recall when a new session starts.",
   "hooks": {
     "SessionStart": [
       {
+        "matcher": "startup|clear",
         "hooks": [
           {
             "type": "command",
-            "command": "echo 'Invoke the coders:auto-memory skill with the Skill tool'"
+            "command": "echo '## Project memory (IMPORTANT, overrides the built-in auto memory)\n\nInvoke the coders:auto-memory skill with the Skill tool now. In this project, `.claude/memory/` (through auto-memory) is the only place for project facts. Use the built-in user-level memory (`~/.claude/projects/<project>/memory/`) only for personal preferences of one developer. When the user says remember, save, note, recall, or forget, use auto-memory.'"
           }
         ]
-      }
-    ],
-    "UserPromptSubmit": [
+      },
       {
+        "matcher": "startup|clear|compact",
         "hooks": [
           {
             "type": "command",
-            "command": "echo 'Before you write, edit, or review any code in this turn, invoke the coders:boy-scout and coders:clean-comments coders:clean-functions coders:clean-general coders:clean-names coders:clean-tests skills with the Skill tool.'"
-          },
-          {
-            "type": "command",
-            "command": "echo '## Reporting style (always follow)\n\nWrite **every** report, answer, and summary to the user in ASD-STE100 Simplified Technical English. This applies on **every interaction**, not on request. It controls chat output only — never code, comments, or commit messages.\n\n**Language: always English.** ASD-STE100 is defined for English only. Write in English also when the user writes in another language (for example Lithuanian). Do not translate the answer into the user language.\n\n1. **Plain words.** \"use\" not \"utilize\", \"start\" not \"initiate\", \"before\" not \"prior to\".\n2. **Active voice. One idea per sentence.** Do not use two clauses when one is enough.\n3. **No idioms, no figures of speech, no background the user did not ask for.**\n4. **Answer three things:** what you did, if it worked, what the user must do now.\n5. **Prefer lists over paragraphs.** Keep technical names, file paths, and endpoint paths exactly as they are in the code.\n6. **Sentence length.** Maximum 20 words in a procedural sentence. Maximum 25 words in a descriptive sentence.\n7. **Check before you send.** Read each sentence again and fix each sentence that breaks a rule above.'"
-          },
-          {
-            "type": "command",
-            "command": "echo '## Clarification before action\n\nIf a task is unclear, ambiguous, or missing required context, acknowledge the ambiguity and ask clarifying questions, and invoke the `AskUserQuestion` tool to before taking action. Do not make assumptions or proceed with a likely interpretation without confirming the intent.'"
-          },
-          {
-            "type": "command",
-            "command": "echo '## Project memory (IMPORTANT — overrides the built-in auto memory)\n\nIn this project the `auto-memory` skill is the only place for project knowledge.\n\n- Save every project-related fact (decisions, team process, gotchas, investigation outcomes, business context, corrections about this codebase) with the `auto-memory` skill in `.claude/memory/`, with its INDEX.md files.\n- Do NOT write project facts to the built-in user-level memory (`~/.claude/projects/<project>/memory/`, `MEMORY.md`). Use it only for personal preferences of one developer that are not about this project.\n- When the user says remember, save, note, recall, or forget, use the `auto-memory` skill first.\n- Before a task, read `.claude/memory/INDEX.md` and the matching entries, as the skill says.'"
-          },
-          {
-            "type": "command",
-            "command": "echo '## Stop every process you start (IMPORTANT)\n\nNever leave a background process running when you finish a turn.\n\n1. Before the final message of every turn, stop each process you started or restarted in this session: dev servers (`pnpm dev`, `next-server`), watchers, and scripts started with `run_in_background`.\n2. Stop the browser after any task that used it, also if it was already running before the task.\n3. Check that the processes are gone, for example with `pgrep -af \"next dev|next-server|pnpm dev\"`. Then write the final report.\n4. If the user needs a running server afterwards, say so in the report. Let the user start it.'"
+            "command": "echo '## coders rules (apply for the whole session)\n\n1. **Clean code, once.** Before your first edit of code in this session, invoke coders:typescript-clean-code with the Skill tool. Invoke it one time only. Do not invoke it for turns that do not edit code. Load a coders:clean-* skill only when you need its detailed examples.\n2. **Clarify first.** If a task is unclear, ambiguous, or missing context, ask with the AskUserQuestion tool before you act. Do not guess the intent.\n3. **Stop what you start.** If you start a long-running process (dev server, watcher, browser, background command), stop it before the final message of that turn and check that it is gone. If the user needs it running, tell them to start it. Ignore this rule in turns where you start no process.\n4. **Reporting style.** Write chat output (never code, comments, or commit messages) in English ASD-STE100 Simplified Technical English, also when the user writes in another language: plain words, active voice, one idea per sentence, no idioms, lists over paragraphs, max 20 words per procedural sentence and 25 per descriptive sentence. Keep technical names and paths exact. Say what you did, if it worked, and what the user must do now.'"
           }
         ]
       }
     ]
-  }}
+  }
+}

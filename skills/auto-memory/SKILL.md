@@ -1,6 +1,6 @@
 ---
 name: auto-memory
-description: Runs at the start of every task, in every project, to recall memory, and at the end of every turn that produced durable facts, to save them. Persistent per-project knowledge base under .claude/memory/ — saves high-signal, durable, non-obvious facts (corrections, decisions, investigation outcomes, gotchas, business context) into a nested tree of topic folders with indexes, and recalls relevant entries before a task. Triggers on - remember this, don't forget, save to memory, make a note, important, take note, recall, what do you know about, what do you remember, forget this, update memory. Also runs at the start of any task that touches the project, preferences, ongoing work, or decisions.
+description: Per-project memory under .claude/memory/ (topic folders with indexes). Loaded at session start; recall matching entries before a task, save durable non-obvious facts (corrections, decisions, investigation outcomes, gotchas, business context). Triggers on - remember, don't forget, save to memory, make a note, recall, what do you remember, forget this, update memory.
 ---
 
 # Auto Memory
@@ -139,16 +139,3 @@ For recall requests ("what do you remember about X"), walk the indexes the same 
 - **Explicit save:** save, then give the path.
 - **Auto-detected save:** save, then one short line, e.g. `Noted in memory/feedback/pr-style.md.`
 - **Recall:** mention loaded memory only when it changed your approach.
-
-## Anti-patterns
-
-- Essays instead of reference notes (over ~400 words)
-- Saving what one file read already shows
-- A root index that lists entries instead of folder indexes
-- A folder index past ~25 lines that was not split
-- A new folder when an existing one fits
-- A stale index — every write, update, or delete touches the indexes on its path
-- Feedback or decisions without a `Why`; business decisions without a `source:`
-- Personal preferences of one developer in the shared team memory
-- Looking up other branches to verify a memory
-- History in memory: change logs, "RESOLVED" markers, violation counts
