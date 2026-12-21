@@ -1,6 +1,6 @@
 ---
 name: auto-memory
-description: Per-project memory under .claude/memory/ (topic folders with indexes). Loaded at session start; recall matching entries before a task, save durable non-obvious facts (corrections, decisions, investigation outcomes, gotchas, business context). Triggers on - remember, don't forget, save to memory, make a note, recall, what do you remember, forget this, update memory.
+description: Per-project memory under .claude/memory/ (topic folders with indexes). Invoke once per session, when the session starts, or when the user explicitly asks to remember, save, recall, or forget something and the skill is not loaded yet. Do not invoke it again for each new prompt or task - once loaded, its rules stay in context; recall by reading .claude/memory/INDEX.md directly.
 ---
 
 # Auto Memory
@@ -113,6 +113,8 @@ One line per child, under ~150 chars, keyword-rich:
 Before creating a file, check whether the finding is narrow (one component, one cause, one fix). If so, add a bullet to an existing evergreen file for that topic (e.g. a checklist), matched by its `keywords`. Create a separate file only for a real investigation (several measurements, trade-offs, open items), and link it from the checklist with a one-line `- **<rule>.** … see [[slug]]` bullet.
 
 ## When to retrieve
+
+**Load this skill once per session.** After it is loaded, its rules stay in context for the whole conversation. Do not invoke the skill again for a new prompt or task. Follow the steps below with the Read tool instead.
 
 At the start of **every** task, even simple-looking ones:
 

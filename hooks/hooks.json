@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo '## Project memory (IMPORTANT, overrides the built-in auto memory)\n\nInvoke the coders:auto-memory skill with the Skill tool now. In this project, `.claude/memory/` (through auto-memory) is the only place for project facts. Use the built-in user-level memory (`~/.claude/projects/<project>/memory/`) only for personal preferences of one developer. When the user says remember, save, note, recall, or forget, use auto-memory.'"
+            "command": "echo '## Project memory (IMPORTANT, overrides the built-in auto memory)\n\nInvoke the coders:auto-memory skill with the Skill tool now, one time only. Its rules then stay in context for the whole session: do not invoke it again on later prompts. In this project, `.claude/memory/` (through auto-memory) is the only place for project facts. Use the built-in user-level memory (`~/.claude/projects/<project>/memory/`) only for personal preferences of one developer. When the user says remember, save, note, recall, or forget, follow the auto-memory rules that are already loaded.'"
           }
         ]
       },

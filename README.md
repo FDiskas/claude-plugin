@@ -47,7 +47,7 @@ Plugin skills are namespaced. Call them as `/coders:<skill>`, or let Claude pick
 
 The deep-dive skills have `paths` set to TypeScript (or test) files and load only when their examples are needed.
 | `nextjs-developer` | Next.js 14+ App Router, Server Components, Server Actions, deployment. |
-| `auto-memory` | Save and recall project facts under `.claude/memory/` in your project. |
+| `auto-memory` | Save and recall project facts under `.claude/memory/` in your project. Loaded once per session; later prompts read `.claude/memory/INDEX.md` directly instead of invoking the skill again. |
 | `grilling` | Interview you in rounds of questions to stress-test a plan or decision. |
 | `domain-modeling` | Sharpen domain terms and keep `GLOSSARY.md` and ADRs in `docs/adr/` up to date. |
 | `grill-with-docs` | Run `grilling` and `domain-modeling` together. Call it manually only. |
@@ -60,7 +60,7 @@ A hook cannot call a skill. It can only add text to the context. The plugin keep
 
 All hooks are `SessionStart` hooks, so the text enters the context once per session, not on every prompt.
 
-**Memory** (`startup`, `clear`) tells Claude to invoke `coders:auto-memory` and to keep project facts in `.claude/memory/`, not in the built-in user-level memory. It does not run on `resume` or `compact`, because memory is already loaded in that session.
+**Memory** (`startup`, `clear`) tells Claude to invoke `coders:auto-memory` and to keep project facts in `.claude/memory/`, not in the built-in user-level memory. It does not run on `resume` or `compact`, because memory is already loaded in that session. The hook text and the skill description both tell Claude to invoke the skill one time only, so a new prompt in the same conversation does not invoke it again.
 
 **Rules** (`startup`, `clear`, `compact`) print four rules. They print again after a compaction, so they survive it.
 
