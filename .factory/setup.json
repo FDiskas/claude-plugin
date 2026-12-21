@@ -1,0 +1,9 @@
+{
+  "runtimes": {
+    "node": "22"
+  },
+  "setup": [],
+  "checks": {
+    "lint": "npx -y @anthropic-ai/claude-code@2.1.353 plugin validate ."
+  }
+}
